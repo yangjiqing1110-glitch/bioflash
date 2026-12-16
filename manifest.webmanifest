@@ -1,0 +1,19 @@
+{
+  "name": "BioFlash · 术语学习室",
+  "short_name": "BioFlash",
+  "description": "Quizlet 风格的细胞生物学与分子遗传学术语学习站：886 条术语和定义均附中文参考，闪卡正面也有翻译，答案里的每个英文单词可点读并查看中文词义，整句与中文参考翻译也可点读，含自动朗读选项、闪卡、测验、配对与学习统计。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f1e9",
+  "theme_color": "#171927",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
