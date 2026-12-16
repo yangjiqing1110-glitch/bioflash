@@ -11,6 +11,16 @@
 
 ![BioFlash 首页](screenshots/preview-home-light.png)
 
+## 在线访问
+
+**公开网站（GitHub Pages，HTTPS）：** <https://yangjiqing1110-glitch.github.io/bioflash/>
+
+- 源码仓库：<https://github.com/yangjiqing1110-glitch/bioflash>
+- 网站是纯静态托管，不需要后端；学习进度仍只保存在访问者自己的浏览器里。
+- Google 翻译朗读需要联网；页面资源、886 条术语中文名、886 条定义中文翻译和 2703 个逐词词义均已随站点发布，可离线壳缓存。
+
+更新网站时，在 `bioflash` 目录提交并推送 `main` 分支，GitHub Pages 会自动重新构建；推送时需要使用对仓库有写权限的 GitHub 账号登录。也可在仓库的 Actions / Pages 页面查看最近一次构建状态。
+
 ## 立即使用
 
 1. 打开 `bioflash` 文件夹。
@@ -230,6 +240,7 @@ bioflash/
 - **朗读实测**：在 Chrome 中实际点击答案单词、术语、术语中文参考名、完整英文定义、中文翻译，分别得到对应的 `q` 与 `tl=en` / `tl=zh-CN`；Google 返回 HTTP 200 `audio/mpeg`；地址不变、无新窗口 / 新标签页、无控制台错误或失败朗读请求。点术语中文喇叭不会翻卡；逐词点读不会翻卡；词义卡片重播、`Esc` 关闭、手机底部浮层均已实测。
 - **移动端与长术语**：390 × 844（2× DPR）下实测首页、词库、闪卡答案、测验题干/答案、配对，均无横向溢出；用最长术语 `Vaccine types (live attenuated, inactivated, subunit, conjugate, toxoid)` 及多个较长中文名（最长达 33 个字符）实测正面，正文不纵向溢出、中文行完整显示在卡片内；点击答案单词后的底部词义卡片完整位于视口内并避开底部导航。
 - **双击打开**：以 `file:///.../index.html` 直接加载时，`lexicon.js`、`terms-zh.js` 与翻译数据正常加载；逐词朗读、词义卡片、整句朗读、中文朗读、进度保存与刷新恢复均可用。
+- **线上站点**：<https://yangjiqing1110-glitch.github.io/bioflash/> 已实际打开验证：线上为 HTTPS 200，全部同源资源正常加载，Service Worker 作用域为 `/bioflash/`；线上实测逐词点读、单词词义浮层、整句喇叭、中文翻译喇叭、闪卡正面术语中文参考名及普通话点读、逐词点读不翻卡、手机端布局均通过，Google TTS 返回 HTTP 200，无控制台错误。
 
 ## 已知边界
 
