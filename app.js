@@ -2984,8 +2984,20 @@
     ui.library.page = 1;
   }
 
+  function openFlashSetup(config) {
+    const cfg = config || {};
+    if (cfg.source && SOURCE_META[cfg.source]) ui.flashSetup.source = cfg.source;
+    if (typeof cfg.count === 'number' && [10, 20, 30, 50].indexOf(cfg.count) >= 0) ui.flashSetup.count = cfg.count;
+    if (typeof cfg.shuffle === 'boolean') ui.flashSetup.shuffle = cfg.shuffle;
+    if (ui.route && ui.route.name === 'flashcards' && !ui.flashSession) {
+      paintCurrentView();
+    } else {
+      navigate('#/flashcards', { sync: true });
+    }
+  }
+
   function startTodayFlash() {
-    startFlashSession({ source: 'smart', direction: 'term', count: 20, shuffle: true });
+    openFlashSetup({ source: 'smart', count: 20, shuffle: true });
   }
 
   function toggleStar(id) {
@@ -3362,7 +3374,7 @@
       return;
     }
     if (action === 'deck-start') {
-      startFlashSession({ source: el.dataset.source, direction: 'term', count: 20, shuffle: true });
+      openFlashSetup({ source: el.dataset.source, count: 20, shuffle: true });
       return;
     }
     if (action === 'plan-study') {
@@ -3370,10 +3382,10 @@
       if (plan === 'goal') startTodayFlash();
       else if (plan === 'new') {
         if (sourcePool('new').length === 0) { toast('目前没有新词了，去巩固已学内容吧。', 'info'); return; }
-        startFlashSession({ source: 'new', direction: 'term', count: 10, shuffle: true });
+        openFlashSetup({ source: 'new', count: 10, shuffle: true });
       } else if (plan === 'review') {
         if (sourcePool('mistakes').length === 0) { toast('错题本已经清零啦，保持住。', 'success'); return; }
-        startFlashSession({ source: 'mistakes', direction: 'term', count: 20, shuffle: true });
+        openFlashSetup({ source: 'mistakes', count: 20, shuffle: true });
       }
       return;
     }
@@ -3488,7 +3500,7 @@
     }
     if (action === 'focus-flash') {
       const tab = el.dataset.tab === 'mistakes' ? 'mistakes' : 'starred';
-      startFlashSession({ source: tab, direction: 'term', count: 20, shuffle: true });
+      openFlashSetup({ source: tab, count: 20, shuffle: true });
       return;
     }
     if (action === 'focus-quiz') {
