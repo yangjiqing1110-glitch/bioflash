@@ -1980,7 +1980,7 @@
       cards: cards,
       index: 0,
       flipped: false,
-      answers: [],
+      results: cards.map(function () { return null; }),
       startedAt: Date.now(),
       elapsed: 0,
       done: false,
@@ -2007,6 +2007,11 @@
     if (!entry) return renderFlashcardsSetup();
     const total = session.cards.length;
     const pct = Math.round((session.index / total) * 100);
+    const currentResult = session.results[session.index];
+    const rated = Boolean(currentResult);
+    const hintText = rated
+      ? '本轮已评：' + (currentResult === 'got' ? '记住了' : '还不熟') + ' · 可用 ← → 查看其他卡片'
+      : '空格翻面 · ← → 切换卡片 · 1 还不熟 · 2 记住了';
     const longClass = termLongClass(entry.term);
     const isTermFront = card.dir === 'term';
     const termButton = function (small) {
@@ -2054,10 +2059,15 @@
         '<div class="flash-card' + (session.flipped ? ' is-flipped' : '') + '" id="flashCard" role="button" tabindex="0" data-action="flip-card" aria-expanded="' + String(session.flipped) + '" aria-label="闪卡：' + (isTermFront ? '正面是术语 ' + escapeHTML(entry.term) + '，点击查看释义' : '正面是释义，点击揭示术语') + '">' +
           '<div class="flash-card-inner">' + front + back + '</div>' +
         '</div>' +
-        '<p class="flash-hint">' + icon('keyboard', 14) + ' 空格翻面 · 1 还不熟 · 2 记住了</p>' +
+        '<div class="flash-nav" role="group" aria-label="切换卡片">' +
+          '<button class="flash-nav-btn" type="button" data-action="flash-prev" aria-label="上一张卡片（左方向键）" title="上一张卡片（左方向键）"' + (session.index <= 0 ? ' disabled' : '') + '>' + icon('chevronLeft', 16) + ' 上一张 <kbd>←</kbd></button>' +
+          '<span class="flash-nav-pos">第 ' + (session.index + 1) + ' / ' + total + ' 张</span>' +
+          '<button class="flash-nav-btn" type="button" data-action="flash-next" aria-label="下一张卡片（右方向键）" title="下一张卡片（右方向键）"' + (session.index >= total - 1 ? ' disabled' : '') + '>下一张 <kbd>→</kbd> ' + icon('chevronRight', 16) + '</button>' +
+        '</div>' +
+        '<p class="flash-hint">' + icon('keyboard', 14) + ' ' + hintText + '</p>' +
         '<div class="flash-controls">' +
-          '<button class="rate-btn again" type="button" data-action="flash-rate" data-rate="again"><kbd>1</kbd>' + icon('rotateCcw', 17) + ' 还不熟</button>' +
-          '<button class="rate-btn got" type="button" data-action="flash-rate" data-rate="got"><kbd>2</kbd>' + icon('check', 17) + ' 记住了</button>' +
+          '<button class="rate-btn again" type="button" data-action="flash-rate" data-rate="again"' + (rated ? ' disabled' : '') + '><kbd>1</kbd>' + icon('rotateCcw', 17) + ' 还不熟</button>' +
+          '<button class="rate-btn got" type="button" data-action="flash-rate" data-rate="got"' + (rated ? ' disabled' : '') + '><kbd>2</kbd>' + icon('check', 17) + ' 记住了</button>' +
         '</div>' +
       '</div>' +
     '</div></section>';
@@ -2099,32 +2109,66 @@
     }
   }
 
+  function moveFlashCard(delta) {
+    const session = ui.flashSession;
+    if (!session || session.done) return;
+    const nextIndex = session.index + delta;
+    if (nextIndex < 0 || nextIndex >= session.cards.length) return;
+    tts.stop();
+    closeWordPopover();
+    session.index = nextIndex;
+    session.flipped = false;
+    paintCurrentView();
+    focusFlashCard();
+    maybeAutoSpeakCard(session);
+  }
+
+  function nextUnratedCardIndex(session, fromIndex) {
+    const total = session.cards.length;
+    for (let step = 1; step <= total; step += 1) {
+      const index = (fromIndex + step) % total;
+      if (!session.results[index]) return index;
+    }
+    return -1;
+  }
+
   function rateFlash(rate) {
     const session = ui.flashSession;
     if (!session || session.done) return;
     const card = session.cards[session.index];
     if (!card) return;
+    if (session.results[session.index]) {
+      toast('本轮这张卡片已经评价过了，可用 ← → 查看其他卡片。', 'info', 2300);
+      return;
+    }
     tts.stop();
+    closeWordPopover();
     recordOutcome(card.id, rate === 'got' ? 'got' : 'again', 'flashcard');
-    session.answers.push({ id: card.id, result: rate === 'got' ? 'got' : 'again' });
-    session.index += 1;
+    session.results[session.index] = rate === 'got' ? 'got' : 'again';
     session.flipped = false;
-    if (session.index >= session.cards.length) {
+    const nextIndex = nextUnratedCardIndex(session, session.index);
+    if (nextIndex < 0) {
       session.done = true;
       session.elapsed = Date.now() - session.startedAt;
       paintCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+    session.index = nextIndex;
     paintCurrentView();
     focusFlashCard();
     maybeAutoSpeakCard(session);
   }
 
   function renderFlashSummary(session) {
-    const total = session.answers.length;
-    const got = session.answers.filter(function (item) { return item.result === 'got'; });
-    const again = session.answers.filter(function (item) { return item.result === 'again'; });
+    const total = session.cards.length;
+    const got = [];
+    const again = [];
+    session.cards.forEach(function (card, index) {
+      const result = session.results[index];
+      if (result === 'got') got.push({ id: card.id, result: result });
+      else if (result === 'again') again.push({ id: card.id, result: result });
+    });
     const againIds = Array.from(new Set(again.map(function (item) { return item.id; })));
     const score = total ? Math.round((got.length / total) * 100) : 0;
     const elapsed = session.elapsed || (Date.now() - session.startedAt);
@@ -3415,6 +3459,8 @@
       return;
     }
     if (action === 'flip-card') { flipFlash(); return; }
+    if (action === 'flash-prev') { moveFlashCard(-1); return; }
+    if (action === 'flash-next') { moveFlashCard(1); return; }
     if (action === 'flash-rate') { rateFlash(el.dataset.rate); return; }
     if (action === 'flash-restart') {
       const session = ui.flashSession;
@@ -3424,7 +3470,7 @@
     if (action === 'flash-retry-again') {
       const session = ui.flashSession;
       if (!session) return;
-      const ids = Array.from(new Set(session.answers.filter(function (item) { return item.result === 'again'; }).map(function (item) { return item.id; })));
+      const ids = Array.from(new Set(session.cards.filter(function (card, index) { return session.results[index] === 'again'; }).map(function (card) { return card.id; })));
       if (!ids.length) return;
       startFlashSession(Object.assign({}, session.config, { ids: ids }));
       return;
@@ -3722,12 +3768,22 @@
         flipFlash();
         return;
       }
-      if (key === '1' || key === 'ArrowLeft') {
+      if (key === 'ArrowLeft') {
+        event.preventDefault();
+        moveFlashCard(-1);
+        return;
+      }
+      if (key === 'ArrowRight') {
+        event.preventDefault();
+        moveFlashCard(1);
+        return;
+      }
+      if (key === '1') {
         event.preventDefault();
         rateFlash('again');
         return;
       }
-      if (key === '2' || key === 'ArrowRight') {
+      if (key === '2') {
         event.preventDefault();
         rateFlash('got');
         return;

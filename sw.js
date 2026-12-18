@@ -1,5 +1,5 @@
 /* BioFlash service worker — network-first so online edits show up, offline last-known assets work. */
-const CACHE_NAME = 'bioflash-shell-v5';
+const CACHE_NAME = 'bioflash-shell-v6';
 const SHELL = [
   './index.html',
   './styles.css',
