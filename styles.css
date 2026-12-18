@@ -3177,6 +3177,55 @@ html[data-theme="dark"] .main-content::before {
   pointer-events: none;
 }
 
+/* iPadOS / Safari can render both faces when backface-visibility is combined
+   with preserve-3d and overflow, showing mirrored text through the active face.
+   Use a 2D face swap on WebKit/iOS instead: the inactive face is fully hidden. */
+html.uses-2d-flip .flash-card {
+  perspective: none;
+}
+
+html.uses-2d-flip .flash-card-inner {
+  transform-style: flat;
+  -webkit-transform-style: flat;
+  transform: none !important;
+  transition: none;
+}
+
+html.uses-2d-flip .flash-face {
+  transform: none !important;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  opacity: 1;
+  visibility: visible;
+}
+
+html.uses-2d-flip .flash-back {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.uses-2d-flip .flash-card.is-flipped .flash-front {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.uses-2d-flip .flash-card.is-flipped .flash-back {
+  visibility: visible;
+  pointer-events: auto;
+  animation: flash-face-in 0.22s ease;
+}
+
+@keyframes flash-face-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .flash-face-top {
   position: relative;
   z-index: 2;

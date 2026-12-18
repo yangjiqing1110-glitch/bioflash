@@ -3824,6 +3824,15 @@
 
   /* ---------- Boot ---------- */
 
+  function applyBrowserCompatibilityClasses() {
+    const ua = navigator.userAgent || '';
+    const iPadDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || iPadDesktopMode;
+    const isSafari = /Safari/.test(ua) && !/Chrome|CriOS|Chromium|Edg|EdgiOS|FxiOS|OPiOS|Android/.test(ua);
+    if (isIOS || isSafari) document.documentElement.classList.add('uses-2d-flip');
+  }
+
+  applyBrowserCompatibilityClasses();
   buildNavigation();
   const settingsIconButton = document.getElementById('openSettingsBtn');
   if (settingsIconButton) settingsIconButton.innerHTML = icon('settings', 20);
