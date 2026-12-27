@@ -3103,6 +3103,14 @@ html[data-theme="dark"] .main-content::before {
   border-radius: 32px;
 }
 
+/* Let learners drag-select and copy terms, definitions or translations on the
+   card itself. app.js ignores those mouse gestures when handling flip-card. */
+.flash-card,
+.flash-card * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .flash-card:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 5px;

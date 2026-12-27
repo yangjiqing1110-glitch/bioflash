@@ -1,15 +1,15 @@
 /* BioFlash service worker — network-first so online edits show up, offline last-known assets work. */
-const CACHE_NAME = 'bioflash-shell-v8';
+const CACHE_NAME = 'bioflash-shell-v11';
 const SHELL = [
   './index.html',
-  './styles.css',
+  './styles.css?v=2',
   './data.js',
   './translations.js',
   './lexicon.js',
   './terms-zh.js',
-  './app.js',
-  './deepseek.css?v=1',
-  './deepseek.js?v=1',
+  './app.js?v=2',
+  './deepseek.css?v=2',
+  './deepseek.js?v=2',
   './manifest.webmanifest',
   './assets/logo.svg',
   './assets/favicon.svg',

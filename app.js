@@ -1075,6 +1075,7 @@
   };
 
   function clearViewTimers() {
+    cancelPendingFlashFlip();
     if (ui.quizTick) {
       window.clearInterval(ui.quizTick);
       ui.quizTick = null;
@@ -2073,6 +2074,15 @@
     '</div></section>';
   }
 
+  let pendingFlashFlip = null;
+
+  function cancelPendingFlashFlip() {
+    if (pendingFlashFlip) {
+      window.clearTimeout(pendingFlashFlip);
+      pendingFlashFlip = null;
+    }
+  }
+
   function flipFlash() {
     const session = ui.flashSession;
     if (!session || session.done) return;
@@ -2109,7 +2119,30 @@
     }
   }
 
+  function selectionIntersectsNode(node) {
+    if (!node) return false;
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
+    const range = sel.getRangeAt(0);
+    if (!range || range.collapsed) return false;
+    if (typeof range.intersectsNode === 'function') {
+      try { return range.intersectsNode(node); } catch (error) {}
+    }
+    return Boolean(node.contains(range.startContainer) || node.contains(range.endContainer));
+  }
+
+  function scheduleFlashFlip(cardEl) {
+    cancelPendingFlashFlip();
+    pendingFlashFlip = window.setTimeout(function () {
+      pendingFlashFlip = null;
+      if (!cardEl || !cardEl.isConnected || document.getElementById('flashCard') !== cardEl) return;
+      if (selectionIntersectsNode(cardEl)) return;
+      flipFlash();
+    }, 320);
+  }
+
   function moveFlashCard(delta) {
+    cancelPendingFlashFlip();
     const session = ui.flashSession;
     if (!session || session.done) return;
     const nextIndex = session.index + delta;
@@ -2133,6 +2166,7 @@
   }
 
   function rateFlash(rate) {
+    cancelPendingFlashFlip();
     const session = ui.flashSession;
     if (!session || session.done) return;
     const card = session.cards[session.index];
@@ -3458,7 +3492,24 @@
       renderRoute({ preserveScroll: false });
       return;
     }
-    if (action === 'flip-card') { flipFlash(); return; }
+    if (action === 'flip-card') {
+      // Dragging to select, double-clicking a word, or selecting then copying
+      // text on the card must not count as "flip the card". A plain mouse or
+      // touch click on empty card space, Space and Enter still flip normally.
+      if (event.detail > 1 || (event.detail > 0 && selectionIntersectsNode(el))) {
+        cancelPendingFlashFlip();
+        return;
+      }
+      // Wait briefly for a possible double-click word selection before a
+      // single mouse/touch click flips. Keyboard activation (detail 0) is immediate.
+      if (event.detail === 1) {
+        scheduleFlashFlip(el);
+        return;
+      }
+      cancelPendingFlashFlip();
+      flipFlash();
+      return;
+    }
     if (action === 'flash-prev') { moveFlashCard(-1); return; }
     if (action === 'flash-next') { moveFlashCard(1); return; }
     if (action === 'flash-rate') { rateFlash(el.dataset.rate); return; }

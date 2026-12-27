@@ -305,6 +305,8 @@
 .ds-suggestion:hover { border-color: #7f9fe9; color: #2e4ca5; background: #fff; }
 .ds-suggestion.is-selection { border-color: #e3c993; color: #79501c; background: #fffaf0; }
 .ds-suggestion.is-selection:hover { border-color: #d5a454; color: #693f10; }
+.ds-suggestion.is-selection.ds-suggestion-translate { border-color: #a8b8ee; color: #2947a5; background: #eef2ff; box-shadow: 0 2px 7px rgba(63, 88, 190, .08); }
+.ds-suggestion.is-selection.ds-suggestion-translate:hover { border-color: #7e96e8; color: #1f3994; background: #e4ecff; }
 
 .ds-msg { display: flex; gap: 7px; align-items: flex-start; margin: 0 0 12px; }
 .ds-msg.ds-user { justify-content: flex-end; }
@@ -574,6 +576,26 @@
 .ds-context-selection span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .ds-context-selection button { flex: 0 0 auto; padding: 0 2px; border: 0; color: #6c8799; background: transparent; cursor: pointer; font-size: 14px; line-height: 1.25; }
 .ds-context-selection button:hover { color: #9a4b38; }
+.ds-selection-quick { display: flex; margin-top: 6px; }
+.ds-selection-quick[hidden] { display: none !important; }
+.ds-selection-quick button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid #aab8ed;
+  border-radius: 999px;
+  color: #2947a5;
+  background: #eef2ff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.4;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.ds-selection-quick button:hover { border-color: #7e96e8; background: #e4ecff; transform: translateY(-1px); }
 
 .ds-form {
   flex: 0 0 auto;

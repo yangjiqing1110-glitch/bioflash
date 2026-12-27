@@ -27,8 +27,8 @@
       } catch (error) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="deepseek.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="deepseek.css?v=2">
 </head>
 <body>
   <button class="skip-link" type="button" data-action="skip-main">跳到主要内容</button>
@@ -162,9 +162,10 @@
       <div class="ds-welcome" id="dsWelcome">
         <p class="ds-welcome-kicker">DeepSeek × BioFlash</p>
         <h3>卡住的地方，直接问。</h3>
-        <p>我会结合你正在看的页面、当前闪卡或选中的术语，用中文快速解释概念、机制和易混点。默认联网搜索，也可按需打开深度思考；窗口一直留在本页。</p>
+        <p>我会结合你正在看的页面、当前闪卡或选中的术语，用中文快速解释概念、机制和易混点；选中卡上或页面里的文字后，可以一键「翻译并分析这句话」。默认联网搜索，也可按需打开深度思考；窗口一直留在本页。</p>
         <div class="ds-setup-callout" id="dsSetupCallout">先连接 DeepSeek：<button type="button" data-ds-action="settings">设置 API Key</button>。Key 只保存在你的浏览器，不经过本站服务器。</div>
         <div class="ds-suggestions" aria-label="快捷提问">
+          <button class="ds-suggestion is-selection ds-suggestion-translate" type="button" data-ds-suggestion="translate-analyze" hidden>翻译并分析这句话</button>
           <button class="ds-suggestion is-selection" type="button" data-ds-suggestion="selection" hidden>解释我选中的内容</button>
           <button class="ds-suggestion" type="button" data-ds-suggestion="用中文快速梳理当前页面的核心术语，先给我 5 个要点。">梳理核心术语</button>
           <button class="ds-suggestion" type="button" data-ds-suggestion="用一个小表格帮我对比两个最容易混淆的术语，并说明怎么区分。">给一个易混点对比表</button>
@@ -176,6 +177,7 @@
     <div class="ds-context-area">
       <div class="ds-context-row"><span class="ds-context-dot" aria-hidden="true">◉</span><span class="ds-context-label" id="dsContextLabel">当前：首页／概览</span></div>
       <div class="ds-context-selection" id="dsSelectionChip" hidden><strong>已选</strong><span id="dsSelectionText"></span><button type="button" data-ds-action="drop-selection" aria-label="不带入选中文本" title="不带入选中文本">×</button></div>
+      <div class="ds-selection-quick" id="dsSelectionQuick" hidden><button type="button" data-ds-suggestion="translate-analyze"><span aria-hidden="true">✦</span><span>翻译并分析这句话</span></button></div>
     </div>
 
     <form class="ds-form" id="dsForm" novalidate>
@@ -219,7 +221,7 @@
   <script src="translations.js"></script>
   <script src="lexicon.js"></script>
   <script src="terms-zh.js"></script>
-  <script src="app.js"></script>
-  <script src="deepseek.js?v=1"></script>
+  <script src="app.js?v=2"></script>
+  <script src="deepseek.js?v=2"></script>
 </body>
 </html>
