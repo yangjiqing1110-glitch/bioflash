@@ -3733,6 +3733,9 @@
 
   document.addEventListener('keydown', function (event) {
     const key = event.key;
+    // The embedded DeepSeek assistant owns its own keyboard shortcuts and
+    // Escape handling while focus is inside the floating window.
+    if (event.target && event.target.closest && event.target.closest('#deepseekWindow, #deepseekLauncher')) return;
     if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 'k') {
       event.preventDefault();
       if (!modalStack.length) openSearchModal();

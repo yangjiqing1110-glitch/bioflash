@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="BioFlash 是为你整理的细胞生物学与分子遗传学术语学习站：886 个精确定义，闪卡正面也有中文翻译；答案里的每个英文单词可点读并查看中文词义，整句与中文参考翻译也可点读，并可选自动朗读；含闪卡、测验、配对、收藏、错题本与学习统计。">
+  <meta name="description" content="BioFlash 是为你整理的细胞生物学与分子遗传学术语学习站：886 个精确定义，闪卡正面也有中文翻译；答案里的每个英文单词可点读并查看中文词义，整句与中文参考翻译也可点读，并可选自动朗读；含闪卡、测验、配对、收藏、错题本、学习统计，以及可带入当前术语或选中文本、支持联网搜索与深度思考的 DeepSeek 学习助手。">
   <meta name="theme-color" content="#f5f3ec">
   <title>BioFlash · 细胞与分子遗传学术语学习站</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -28,6 +28,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="deepseek.css?v=1">
 </head>
 <body>
   <button class="skip-link" type="button" data-action="skip-main">跳到主要内容</button>
@@ -115,6 +116,98 @@
   <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
   <div class="sr-only" id="srAnnouncer" aria-live="polite" aria-atomic="true"></div>
 
+  <!-- DeepSeek quick explanation window: stays on this page, no navigation. -->
+  <button class="ds-launcher no-wordify" id="deepseekLauncher" type="button" aria-controls="deepseekWindow" aria-expanded="false" title="打开 DeepSeek 学习助手窗口">
+    <span class="ds-launcher-icon" aria-hidden="true">D</span><span>问 DeepSeek</span>
+  </button>
+  <aside class="ds-window no-wordify" id="deepseekWindow" role="dialog" aria-labelledby="dsTitle" hidden>
+    <div class="ds-head" title="按住标题栏拖动窗口；拖动左/右/下边缘或右下角调整大小">
+      <div class="ds-brand-icon" aria-hidden="true">D</div>
+      <div class="ds-brand-copy">
+        <strong id="dsTitle">DeepSeek 学习助手</strong>
+        <small><i id="dsConnectionDot"></i><span class="ds-connection-label" id="dsConnectionLabel">未配置 API Key</span><span>·</span><span id="dsModelLabel">deepseek-flash</span><span>· 流式回答</span></small>
+      </div>
+      <div class="ds-head-actions">
+        <button class="ds-settings-btn" type="button" data-ds-action="settings" aria-expanded="false" aria-controls="dsSettings" aria-label="API Key 设置" title="API Key 设置">⚙</button>
+        <button type="button" data-ds-action="clear" aria-label="清空对话" title="清空对话">↺</button>
+        <button type="button" data-ds-action="reset-geometry" aria-label="恢复默认窗口位置与大小" title="恢复默认窗口位置与大小">⤢</button>
+        <button class="ds-close-btn" type="button" data-ds-action="close" aria-label="关闭 DeepSeek 窗口" title="关闭">×</button>
+      </div>
+    </div>
+
+    <section class="ds-settings" id="dsSettings" aria-label="DeepSeek API 设置" hidden>
+      <div class="ds-settings-title"><span>连接 DeepSeek API</span><span class="ds-key-status" id="dsKeyStatus">未配置</span></div>
+      <p>这是纯静态学习网站，不会把任何人的 API Key 放进网页。请使用你自己的 DeepSeek API Key：它只保存在当前浏览器，并直接发送到 <b>api.deepseek.com</b>，不经过本站服务器。</p>
+      <label class="ds-key-label" for="dsKeyInput">DeepSeek API Key</label>
+      <div class="ds-key-row">
+        <input id="dsKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-..." aria-describedby="dsKeyError">
+        <button class="ds-show-key" type="button" data-ds-action="toggle-key" aria-pressed="false">显示</button>
+      </div>
+      <label class="ds-remember"><input id="dsRememberKey" type="checkbox" checked><span>在此浏览器记住 API Key（只写入本机 localStorage；公用电脑请取消勾选，关闭页面后即忘记）</span></label>
+      <p class="ds-field-error" id="dsKeyError" role="alert" hidden></p>
+      <div class="ds-key-actions">
+        <button class="ds-save-key" type="button" data-ds-action="save-key">保存并连接</button>
+        <button type="button" data-ds-action="cancel-settings">取消</button>
+        <button class="ds-remove-key" id="dsRemoveKey" type="button" data-ds-action="remove-key" hidden>移除 Key</button>
+      </div>
+      <p class="ds-key-help">API 调用按 DeepSeek 官方计费，从你的 API 账户扣除；本站不代付、不代充。 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取／管理 API Key ↗</a></p>
+    </section>
+
+    <nav class="ds-answer-nav" id="dsAnswerNav" aria-label="回答快捷顺序" hidden>
+      <span class="ds-answer-nav-label">回答顺序</span>
+      <div class="ds-answer-nav-items" id="dsAnswerNavItems"></div>
+    </nav>
+
+    <div class="ds-messages" id="dsMessages" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="ds-welcome" id="dsWelcome">
+        <p class="ds-welcome-kicker">DeepSeek × BioFlash</p>
+        <h3>卡住的地方，直接问。</h3>
+        <p>我会结合你正在看的页面、当前闪卡或选中的术语，用中文快速解释概念、机制和易混点。默认联网搜索，也可按需打开深度思考；窗口一直留在本页。</p>
+        <div class="ds-setup-callout" id="dsSetupCallout">先连接 DeepSeek：<button type="button" data-ds-action="settings">设置 API Key</button>。Key 只保存在你的浏览器，不经过本站服务器。</div>
+        <div class="ds-suggestions" aria-label="快捷提问">
+          <button class="ds-suggestion is-selection" type="button" data-ds-suggestion="selection" hidden>解释我选中的内容</button>
+          <button class="ds-suggestion" type="button" data-ds-suggestion="用中文快速梳理当前页面的核心术语，先给我 5 个要点。">梳理核心术语</button>
+          <button class="ds-suggestion" type="button" data-ds-suggestion="用一个小表格帮我对比两个最容易混淆的术语，并说明怎么区分。">给一个易混点对比表</button>
+          <button class="ds-suggestion" type="button" data-ds-suggestion="结合当前学习内容，用 4 步因果链解释一个核心机制，并指出常见错误。">画 4 步因果链</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-context-area">
+      <div class="ds-context-row"><span class="ds-context-dot" aria-hidden="true">◉</span><span class="ds-context-label" id="dsContextLabel">当前：首页／概览</span></div>
+      <div class="ds-context-selection" id="dsSelectionChip" hidden><strong>已选</strong><span id="dsSelectionText"></span><button type="button" data-ds-action="drop-selection" aria-label="不带入选中文本" title="不带入选中文本">×</button></div>
+    </div>
+
+    <form class="ds-form" id="dsForm" novalidate>
+      <div class="ds-quote-bar" id="dsQuoteBar" hidden>
+        <div class="ds-quote-bar-copy"><span class="ds-quote-label" id="dsQuoteLabel">引用回答</span><span class="ds-quote-text" id="dsQuoteText"></span></div>
+        <button class="ds-quote-remove" type="button" data-ds-action="remove-quote" aria-label="取消引用" title="取消引用">×</button>
+      </div>
+      <div class="ds-mode-bar" role="group" aria-label="DeepSeek 回答选项">
+        <span class="ds-mode-caption">回答选项</span>
+        <button class="ds-mode-toggle is-on" type="button" data-ds-toggle="web" aria-pressed="true" title="默认开启：让 DeepSeek 在需要时搜索网页，并附引用来源；关闭则只凭模型知识回答。">
+          <span class="ds-toggle-switch" aria-hidden="true"><i></i></span><span>联网搜索</span><small>开</small>
+        </button>
+        <button class="ds-mode-toggle" type="button" data-ds-toggle="thinking" aria-pressed="false" title="开启后使用深度思考；若联网搜索同时开启，会进行多步深度思考搜索。需要更多时间并消耗更多输出 Token。">
+          <span class="ds-toggle-switch" aria-hidden="true"><i></i></span><span>深度思考</span><small>关</small>
+        </button>
+      </div>
+      <div class="ds-input-wrap">
+        <textarea class="ds-input" id="dsInput" rows="1" maxlength="4000" placeholder="问问这个词…" aria-label="向 DeepSeek 提问"></textarea>
+        <button class="ds-voice" id="dsVoice" type="button" aria-label="语音输入：点击开始说话" aria-pressed="false" title="语音输入（由浏览器语音服务识别；点击开始说话）" hidden>
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        </button>
+        <button class="ds-send" id="dsSend" type="submit"><span id="dsSendLabel">发送</span></button>
+      </div>
+      <div class="ds-form-foot"><span class="ds-status" id="dsStatus" role="status">未配置 API Key</span><span class="ds-disclaimer">AI 可能出错，请核对词库与教材 · 点击发送才会把问题与上下文发给 DeepSeek</span></div>
+    </form>
+    <div class="ds-resize-handle ds-resize-e" data-ds-resize="e" aria-hidden="true"></div>
+    <div class="ds-resize-handle ds-resize-w" data-ds-resize="w" aria-hidden="true"></div>
+    <div class="ds-resize-handle ds-resize-s" data-ds-resize="s" aria-hidden="true"></div>
+    <div class="ds-resize-handle ds-resize-sw" data-ds-resize="sw" aria-hidden="true"></div>
+    <div class="ds-resize-handle ds-resize-se" data-ds-resize="se" aria-hidden="true" title="拖动调整窗口大小"></div>
+  </aside>
+
   <noscript>
     <div class="noscript-card">
       <h1>需要启用 JavaScript</h1>
@@ -127,5 +220,6 @@
   <script src="lexicon.js"></script>
   <script src="terms-zh.js"></script>
   <script src="app.js"></script>
+  <script src="deepseek.js?v=1"></script>
 </body>
 </html>
